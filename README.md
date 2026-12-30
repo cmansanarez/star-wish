@@ -63,7 +63,7 @@ Render builds the site from `render.yaml`: build command `npm ci --include=dev &
 | --- | --- |
 | `src/main.js` | Reading, playing, recording, layout |
 | `src/audio.js` | The Tone.js voice and reverb |
-| `src/scene.js` | Three.js models, lighting, motion |
+| `src/scene.js`, `src/glow.js` | Three.js models, lighting, motion, the hand's glow |
 | `src/art.js`, `src/hand-art.js` | Tarot linework and the fallback hand |
 | `scripts/make-placeholders.mjs` | Rebuilds placeholder models; never overwrites files unless given `--force` |
 

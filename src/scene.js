@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { createGlow } from './glow.js';
 
 const FOV = 26, TURN = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -69,7 +70,8 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
   const handSpot = new Group(), handFloat = new Group();
   handSpot.add(handFloat);
   scene.add(handSpot);
-  const hand = { model: null, x: 0, y: 0, fit: 1, turn: 0, target: 0, glow: 0 };
+  const hand = { model: null, x: 0, y: 0, fit: 1, turn: 0, target: 0, glow: 0, lit: 0 };
+  const aura = createGlow(renderer, '#3acf3f');
   const limelight = new DirectionalLight('#3acf3f', 0);
   limelight.position.set(2, -3, 5);
   scene.add(limelight);
@@ -182,8 +184,10 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
     const leaving = view === 'hand' ? 0 : still ? 1 : easeInOut(clamp((t - left) / .95));
     handSpot.visible = !!hand.model && leaving < 1;
     hand.turn += (hand.target - hand.turn) * (1 - Math.exp(-dt * 2.7));
-    hand.glow *= Math.exp(-dt * 1.5);
-    if (hand.glow < .01 || !handSpot.visible) hand.glow = 0; else busy = true;
+    // Light up quickly, linger through the spin, then fade.
+    hand.lit = Math.max(0, hand.lit - dt);
+    hand.glow += ((hand.lit ? 1 : 0) - hand.glow) * (1 - Math.exp(-dt * (hand.lit ? 9 : 2.6)));
+    if (!handSpot.visible || (!hand.lit && hand.glow < .01)) hand.glow = hand.lit = 0; else busy = true;
     limelight.intensity = hand.glow * 2.2;
     if (handSpot.visible) {
       handSpot.position.set(hand.x, hand.y + move * Math.sin(t * .9) * .07, 0);
@@ -212,7 +216,12 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
       }
     });
     if (!still) for (const m of mixers) m.update(dt);
+    const glowing = hand.glow > 0;
+    if (glowing) aura.draw(scene, camera, width, height, hand.glow);
+    renderer.autoClear = !glowing;
+    if (glowing) renderer.clearDepth();
     renderer.render(scene, camera);
+    renderer.autoClear = true;
     if (busy) wake(); else last = 0;
   }
   const glowColor = new Color('#3acf3f').lerp(new Color('#cae2d3'), .35);
@@ -233,7 +242,7 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
     loadHand, loadStars, layout,
     showStars() { view = 'stars'; left = clock; wake(); },
     hitHand() {
-      hand.glow = 1;
+      hand.lit = 1.5;
       if (!still) hand.target = Math.min(hand.target + TURN, (Math.round(hand.turn / TURN) + 3) * TURN);
       wake();
     },

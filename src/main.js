@@ -115,23 +115,18 @@ new ResizeObserver(layout).observe($('#hand-space'));
 new ResizeObserver(layout).observe(sky);
 requestAnimationFrame(() => setTimeout(load3D));
 
-// Tap the hand: it spins, and lime light spills from its outline. The canvas is
-// transparent, so a drop shadow follows the model's exact silhouette.
-const lime = '#3acf3f', glow = `drop-shadow(0 0 5px ${lime}) drop-shadow(0 0 20px ${lime})`;
-const dark = 'drop-shadow(0 0 0 #3acf3f00) drop-shadow(0 0 0 #3acf3f00)';
-const glowing = new Map();
+// Tap the hand: it spins and glows. The line drawing does the same without WebGL.
+let drawingGlow;
 $('#hand').addEventListener('click', () => {
   scene?.hitHand();
-  for (const layer of [$('#scene'), $('#hand-art')]) {
-    const now = getComputedStyle(layer).filter; // carry on from the current glow on repeat taps
-    glowing.get(layer)?.cancel();
-    glowing.set(layer, layer.animate([{ filter: now === 'none' ? dark : now }, { filter: glow, offset: .14 }, { filter: glow, offset: .5 }, { filter: dark }], { duration: 2400, easing: 'ease-in-out' }));
-  }
-  if (!reduced.matches) $('#hand-art').firstElementChild.animate([{ transform: 'scaleX(-1) rotateY(0)' }, { transform: 'scaleX(-1) rotateY(360deg)' }], { duration: 1500, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  const drawing = $('#hand-art'), dark = 'drop-shadow(0 0 0 #3acf3f00)', glow = 'drop-shadow(0 0 9px #3acf3f)';
+  drawingGlow?.cancel();
+  drawingGlow = drawing.animate([{ filter: dark }, { filter: glow, offset: .14 }, { filter: glow, offset: .5 }, { filter: dark }], 2400);
+  if (!reduced.matches) drawing.firstElementChild.animate([{ transform: 'scaleX(-1) rotateY(0)' }, { transform: 'scaleX(-1) rotateY(360deg)' }], { duration: 1500, easing: 'cubic-bezier(.2,.7,.3,1)' });
 });
 
 $('#begin').addEventListener('click', () => {
-  glowing.forEach(animation => animation.cancel());
+  drawingGlow?.cancel();
   body.dataset.view = 'stars';
   $('#greeting').inert = true;
   $('#sky').inert = false;
