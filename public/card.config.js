@@ -7,7 +7,7 @@ window.CARD = {
   // Leave name empty for a card anyone can open. A name in the link wins:
   //   https://your-site.example/?name=Ada
   name: '',
-  greeting: 'Happy birthday!',
+  greeting: 'Happy Birthday!',
   greetingWithName: 'Happy birthday, {name}!',
   invitation: 'Your fortune is written in the stars.',
   button: 'Read my stars',
