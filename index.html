@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#30173a">
+<title>A Wish in the Stars</title>
+<meta name="description" content="A birthday fortune, told by eight playable stars.">
+<meta property="og:title" content="A Wish in the Stars">
+<meta property="og:description" content="A birthday fortune, told by eight playable stars.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/goudy-bookletter-1911.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+<script src="/card.config.js"></script>
+</head>
+<body data-view="greeting">
+<div id="app">
+  <div id="backdrop" aria-hidden="true">
+    <svg id="dust"></svg>
+    <svg id="halo" viewBox="-200 -200 400 400"></svg>
+    <svg id="lines"></svg>
+    <div id="ripples"></div>
+  </div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="frame" aria-hidden="true"></div>
+
+  <main>
+    <section id="greeting" class="view" aria-labelledby="hello">
+      <h1 id="hello">Happy birthday!</h1>
+      <div id="hand-space"><div id="hand-art"></div></div>
+      <div class="invite">
+        <p id="invitation">Your fortune is written in the stars.</p>
+        <button type="button" class="plate" id="begin">Read my stars</button>
+        <p class="signature" id="signature"></p>
+      </div>
+    </section>
+
+    <section id="sky" class="view" aria-label="Your birthday reading" inert>
+      <div class="reading">
+        <div class="prompt"><p id="status" role="status"></p><button type="button" class="again" id="again" hidden>New reading</button></div>
+        <div id="slots"></div>
+        <div id="tune" hidden>
+          <p>1 1 2 1 4 3<br>1 1 2 1 5 4<br>1 1 8 6 4 3 2<br>♭7 ♭7 6 4 5 4</p>
+          <div><button type="button" class="again" id="flat" aria-pressed="false">♭7</button><small>Turn on for the last line<span class="keys-hint">, or hold Shift</span></small></div>
+        </div>
+      </div>
+      <div id="stars" role="group" aria-label="Eight playable stars. Press keys 1 to 8 to play."></div>
+      <div class="tools" role="group" aria-label="Music">
+        <button type="button" id="birthday"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"/><ellipse cx="6.5" cy="18" rx="2.6" ry="2"/><ellipse cx="16.5" cy="16" rx="2.6" ry="2"/></svg><span>Birthday song</span></button>
+        <button type="button" id="record"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle class="solid" cx="12" cy="12" r="4"/></svg><span>Record</span></button>
+        <button type="button" id="replay" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span>Replay</span></button>
+        <button type="button" id="learn" aria-expanded="false" aria-controls="tune"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 12.5h8M8 16h5"/></svg><span>Learn it</span></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="card" aria-labelledby="card-title" aria-describedby="card-text">
+  <div class="flip">
+    <div class="face back" aria-hidden="true"></div>
+    <div class="face front">
+      <div id="card-numeral" aria-hidden="true"></div>
+      <div id="card-art" aria-hidden="true"></div>
+      <h2 id="card-title"></h2>
+      <p id="card-text"></p>
+      <p class="signature" id="card-signature" hidden></p>
+    </div>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="arrow" id="card-prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="plate" id="card-next">Choose another star</button>
+    <button type="button" class="arrow" id="card-forward" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</dialog>
+<noscript><p class="noscript">Happy birthday! Turn on JavaScript to have your stars read.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

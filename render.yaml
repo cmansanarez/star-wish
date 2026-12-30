@@ -1,0 +1,9 @@
+# Render reads this when the repo is added as a Blueprint.
+services:
+  - type: web
+    name: star-wish
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    domains:
+      - star-wish.noirmak.com
