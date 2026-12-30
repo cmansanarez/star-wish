@@ -116,14 +116,14 @@ new ResizeObserver(layout).observe(sky);
 requestAnimationFrame(() => setTimeout(load3D));
 
 $('#begin').addEventListener('click', () => {
-  startAudio().catch(soundFailed);
   body.dataset.view = 'stars';
   $('#greeting').inert = true;
   $('#sky').inert = false;
   wantStars?.();
   scene?.showStars();
   buttons[0].focus({ preventScroll: true });
-  prompt();
+  // The tap unlocks sound; the first note waits for the stars to settle.
+  playBirthday(1.9);
 });
 
 /* ---------- Playing ---------- */
@@ -244,7 +244,7 @@ function stopPlayback(message) {
   prompt(message);
   scheduleReveal();
 }
-async function perform(button, notes, text) {
+async function perform(button, notes, text, lead = .12) {
   if (session?.button === button) return stopPlayback();
   if (session || recordedAt !== null || !notes.length) return;
   const mine = session = { button, text, timers: new Set() };
@@ -254,7 +254,7 @@ async function perform(button, notes, text) {
   try { engine = await startAudio(); } catch { if (session === mine) { stopPlayback(); soundFailed(); } return; }
   if (session !== mine) return;
   mine.engine = engine;
-  const start = engine.now() + .12 - notes[0].offset;
+  const start = engine.now() + lead - notes[0].offset;
   const end = start + Math.max(...notes.map(n => n.offset + n.duration)) + .45;
   let next = 0;
   // Schedule just ahead of the clock so Stop takes effect at once.
@@ -276,7 +276,8 @@ const happyBirthday = MELODY.map(([key, beats, isFlat]) => {
   beat += beats * .46;
   return event;
 });
-birthday.addEventListener('click', () => perform(birthday, happyBirthday, 'Happy birthday! Sing along.'));
+const playBirthday = lead => perform(birthday, happyBirthday, 'Happy birthday! Sing along.', lead);
+birthday.addEventListener('click', () => playBirthday());
 replay.addEventListener('click', () => perform(replay, take, 'Playing your recording…'));
 learn.addEventListener('click', () => {
   const open = $('#tune').hidden;

@@ -11,7 +11,7 @@ window.CARD = {
   greetingWithName: 'Happy birthday, {name}!',
   invitation: 'Your fortune is written in the stars.',
   button: 'Read my stars',
-  signature: 'Made with love, just for you. Cam + Tan',
+  signature: 'Made with love, just for you. - Cam + Tan',
 
   // Models live in the assets folder. Replace a file and keep its name, or
   // point to a new name here. Every model is centered and scaled to fit.
