@@ -69,7 +69,10 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
   const handSpot = new Group(), handFloat = new Group();
   handSpot.add(handFloat);
   scene.add(handSpot);
-  const hand = { model: null, x: 0, y: 0, fit: 1 };
+  const hand = { model: null, x: 0, y: 0, fit: 1, turn: 0, target: 0, glow: 0 };
+  const limelight = new DirectionalLight('#3acf3f', 0);
+  limelight.position.set(2, -3, 5);
+  scene.add(limelight);
   const stars = [...Array(8)].map((_, i) => ({ spot: new Group(), spin: new Group(), model: null, x: 0, y: 0, size: 1, turn: 0, target: 0, glow: 0, held: false, born: 0, glowing: [], phase: i * 1.7 }));
   for (const s of stars) { s.spot.add(s.spin); s.spot.visible = false; scene.add(s.spot); }
 
@@ -178,10 +181,14 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
 
     const leaving = view === 'hand' ? 0 : still ? 1 : easeInOut(clamp((t - left) / .95));
     handSpot.visible = !!hand.model && leaving < 1;
+    hand.turn += (hand.target - hand.turn) * (1 - Math.exp(-dt * 2.7));
+    hand.glow *= Math.exp(-dt * 1.5);
+    if (hand.glow < .01 || !handSpot.visible) hand.glow = 0; else busy = true;
+    limelight.intensity = hand.glow * 2.2;
     if (handSpot.visible) {
       handSpot.position.set(hand.x, hand.y + move * Math.sin(t * .9) * .07, 0);
       handSpot.scale.setScalar(hand.fit * (1 - leaving));
-      handFloat.rotation.set(move * Math.sin(t * .63) * .05, move * Math.sin(t * .5) * .2 + leaving * 2.4, move * Math.sin(t * .37) * .025);
+      handFloat.rotation.set(move * Math.sin(t * .63) * .05, move * Math.sin(t * .5) * .2 + hand.turn + leaving * 2.4, move * Math.sin(t * .37) * .025);
     }
 
     stars.forEach((s, i) => {
@@ -225,6 +232,11 @@ export function createScene({ canvas, models, reducedMotion, onHand, onStars, on
   return {
     loadHand, loadStars, layout,
     showStars() { view = 'stars'; left = clock; wake(); },
+    hitHand() {
+      hand.glow = 1;
+      if (!still) hand.target = Math.min(hand.target + TURN, (Math.round(hand.turn / TURN) + 3) * TURN);
+      wake();
+    },
     hit(i) {
       const s = stars[i];
       s.glow = 1;
